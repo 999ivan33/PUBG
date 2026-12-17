@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUBG: Battlegrounds — Тактический тест</title>
+  <!-- Шрифты в стиле PUBG (Agency FB / Headliner No. 45 эстетика с поддержкой кириллицы) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto+Condensed:wght@400;600;700&family=Russo+One&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #0e0e0e;
+      --bg-panel: #181818;
+      --bg-card: #212121;
+      --bg-hover: #2a2a2a;
+      --border: #363636;
+      --amber: #f2a900;
+      --amber-bright: #ffb800;
+      --amber-dim: rgba(242, 169, 0, 0.14);
+      --text-main: #f3f3f3;
+      --text-muted: #a6a6a6;
+      --green: #2ecc71;
+      --green-bg: rgba(46, 204, 113, 0.14);
+      --red: #e74c3c;
+      --red-bg: rgba(231, 76, 60, 0.14);
+      --font-head: 'Oswald', 'Russo One', sans-serif;
+      --font-body: 'Roboto Condensed', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Тактическая фоновая сетка + виньетка */
+    body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    /* Контейнер */
+    .app-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Шапка HUD */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(24, 24, 24, 0.92);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      margin-bottom: 20px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 1.5px;
+      color: #0e0e0e;
+      background: var(--amber);
+      padding: 2px 10px;
+      text-transform: uppercase;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    .brand-title {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .hud-tag {
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      color: var(--amber);
+      border: 1px solid rgba(242, 169, 0, 0.45);
+      background: var(--amber-dim);
+      padding: 4px 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Экраны */
+    .screen {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Карточка */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 26px 24px;
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--amber), rgba(242, 169, 0, 0.15));
+    }
+
+    /* Стартовый экран */
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      line-height: 1.05;
+      margin-bottom: 10px;
+    }
+    .hero-title span {
+      color: var(--amber);
+    }
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      max-width: 680px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .info-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--amber);
+      padding: 12px 14px;
+    }
+    .info-box .val {
+      font-family: var(--font-head);
+      font-size: 1.45rem;
+      color: var(--amber-bright);
+      letter-spacing: 0.5px;
+    }
+    .info-box .lbl {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .rank-preview {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+    }
+    .rank-preview-title {
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .rank-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rank-chip {
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      background: #141414;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .rank-chip.win {
+      border-color: rgba(242, 169, 0, 0.6);
+      color: var(--amber-bright);
+    }
+
+    /* Кнопки */
+    .btn {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 12px 26px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--amber-bright), var(--amber));
+      color: #111;
+      box-shadow: 0 4px 16px rgba(242, 169, 0, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ffc933, var(--amber-bright));
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      clip-path: none;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--amber);
+    }
+
+    /* Прогресс бар */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .q-counter {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .q-counter span {
+      color: var(--amber);
+    }
+    .q-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-family: var(--font-head);
+      font-size: 0.78rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+    .badge-type {
+      border-color: rgba(242, 169, 0, 0.55);
+      background: var(--amber-dim);
+      color: var(--amber-bright);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #101010;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), var(--amber-bright));
+      transition: width 0.3s ease;
+    }
+
+    /* Текст вопроса */
+    .question-text {
+      font-family: var(--font-head);
+      font-size: clamp(1.25rem, 2.6vw, 1.55rem);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .question-hint {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* Варианты ответа (single / multi) */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 1.02rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: rgba(242, 169, 0, 0.55);
+    }
+    .option-btn.selected {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+    }
+    .option-btn.correct {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: var(--red-bg);
+    }
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-marker {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #141414;
+      color: var(--amber);
+    }
+    .option-btn.selected .opt-marker {
+      background: var(--amber);
+      color: #111;
+      border-color: var(--amber);
+    }
+    .option-btn.correct .opt-marker {
+      background: var(--green);
+      color: #111;
+      border-color: var(--green);
+    }
+    .option-btn.wrong .opt-marker {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    /* Поле ввода (input) */
+    .input-wrap {
+      margin-bottom: 20px;
+    }
+    .text-answer {
+      width: 100%;
+      background: #111;
+      border: 2px solid var(--border);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      letter-spacing: 0.8px;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .text-answer:focus {
+      border-color: var(--amber);
+    }
+    .text-answer.correct {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .text-answer.wrong {
+      border-color: var(--red);
+      background: var(--red-bg);
+    }
+
+    /* Соответствие (matching) */
+    .matching-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+    }
+    .match-row.correct {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .match-row.wrong {
+      border-color: var(--red);
+      background: var(--red-bg);
+    }
+    .match-left {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+    .match-select {
+      width: 100%;
+      background: #121212;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .match-select:focus {
+      border-color: var(--amber);
+    }
+    .match-select:disabled {
+      opacity: 0.9;
+      cursor: default;
+    }
+
+    @media (max-width: 560px) {
+      .match-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .panel {
+        padding: 20px 16px;
+      }
+    }
+
+    /* Блок обратной связи */
+    .feedback-box {
+      display: none;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      border-left: 4px solid var(--border);
+      background: #141414;
+      font-size: 0.97rem;
+    }
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    .feedback-box.correct {
+      border-left-color: var(--green);
+      background: var(--green-bg);
+    }
+    .feedback-box.wrong {
+      border-left-color: var(--red);
+      background: var(--red-bg);
+    }
+    .feedback-title {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .feedback-box.correct .feedback-title { color: var(--green); }
+    .feedback-box.wrong .feedback-title { color: var(--red); }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .live-score {
+      font-family: var(--font-head);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .live-score strong {
+      color: var(--amber);
+      font-size: 1.08rem;
+    }
+
+    /* Экран результатов */
+    .wwcd-banner {
+      display: none;
+      text-align: center;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, rgba(242,169,0,0.08), rgba(242,169,0,0.28), rgba(242,169,0,0.08));
+      border: 2px solid var(--amber);
+      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    }
+    .wwcd-banner.show {
+      display: block;
+    }
+    .wwcd-sub {
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .wwcd-main {
+      font-family: var(--font-head);
+      font-size: clamp(1.6rem, 4.5vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--amber-bright);
+      text-transform: uppercase;
+      text-shadow: 0 2px 18px rgba(242, 169, 0, 0.45);
+    }
+
+    .result-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .score-big {
+      font-family: var(--font-head);
+      font-size: clamp(2.4rem, 5vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+    }
+    .score-big span {
+      color: var(--amber);
+    }
+    .score-pct {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .rank-card {
+      text-align: right;
+    }
+    @media (max-width: 520px) {
+      .rank-card { text-align: left; }
+    }
+    .rank-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+    .rank-name {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--amber-bright);
+    }
+    .rank-msg {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .stat-box .s-type {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .stat-box .s-val {
+      font-family: var(--font-head);
+      font-size: 1.35rem;
+      color: #fff;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* Разбор ответов */
+    .review-wrap {
+      display: none;
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+    .review-wrap.open {
+      display: block;
+    }
+    .review-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .review-item.ok { border-left-color: var(--green); }
+    .review-item.bad { border-left-color: var(--red); }
+    .rev-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .rev-q {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .rev-ans {
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+    .rev-ans .lbl { color: var(--text-muted); }
+    .rev-exp {
+      font-size: 0.88rem;
+      color: #cfcfcf;
+      font-style: italic;
+    }
+
+    /* Подвал */
+    .footer-note {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: #6e6e6e;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Верхняя панель HUD -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">PUBG</div>
+        <div>
+          <div class="brand-title">Battlegrounds Quiz</div>
+          <div class="brand-sub">Тактическая проверка знаний • Банк: 60 вопросов</div>
+        </div>
+      </div>
+      <div class="hud-tag" id="hudStatus">ЛОББИ</div>
+    </header>
+
+    <!-- СТАРТОВЫЙ ЭКРАН -->
+    <section id="startScreen" class="screen active">
+      <div class="panel">
+        <h1 class="hero-title">Winner Winner<br /><span>Chicken Dinner!</span></h1>
+        <p class="hero-desc">
+          Проверь своё знание PUBG: механики выживания, баллистика, калибры, карты, обвесы, транспорт и история киберспорта.
+          При каждом запуске система случайно отбирает <strong>30 вопросов</strong> из банка в <strong>60 уникальных заданий</strong> и перемешивает варианты ответов.
+        </p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="val">30 / 60</div>
+            <div class="lbl">Вопросов за матч</div>
+          </div>
+          <div class="info-box">
+            <div class="val">4 типа</div>
+            <div class="lbl">Форматы заданий</div>
+          </div>
+          <div class="info-box">
+            <div class="val">15+</div>
+            <div class="lbl">Для Chicken Dinner</div>
+          </div>
+          <div class="info-box">
+            <div class="val">Средний+</div>
+            <div class="lbl">Уровень сложности</div>
+          </div>
+        </div>
+
+        <div class="rank-preview">
+          <div class="rank-preview-title">Рейтинговая шкала (из 30 верных ответов)</div>
+          <div class="rank-chips">
+            <span class="rank-chip">0–5: Бронза</span>
+            <span class="rank-chip">6–10: Серебро</span>
+            <span class="rank-chip">11–14: Золото</span>
+            <span class="rank-chip win">15–19: Платина (WWCD!)</span>
+            <span class="rank-chip win">20–23: Алмаз (WWCD!)</span>
+            <span class="rank-chip win">24–26: Корона (WWCD!)</span>
+            <span class="rank-chip win">27–28: Ас (WWCD!)</span>
+            <span class="rank-chip win">29–30: Завоеватель (WWCD!)</span>
+          </div>
+        </div>
+
+        <button id="startBtn" class="btn btn-primary" type="button">Начать высадку (30 вопросов)</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН ВОПРОСА -->
+    <section id="quizScreen" class="screen">
+      <div class="panel">
+        <div class="progress-header">
+          <div class="q-counter">Вопрос <span id="qIndex">1</span> / 30</div>
+          <div class="q-badges">
+            <span class="badge" id="qCategory">Категория</span>
+            <span class="badge badge-type" id="qType">Тип</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <h2 class="question-text" id="questionText"></h2>
+        <div class="question-hint" id="questionHint"></div>
+
+        <!-- Контейнер интерактивной части вопроса -->
+        <div id="interactionArea"></div>
+
+        <!-- Мгновенная обратная связь -->
+        <div class="feedback-box" id="feedbackBox">
+          <div class="feedback-title" id="feedbackTitle"></div>
+          <div id="feedbackText"></div>
+        </div>
+
+        <div class="actions-row">
+          <div class="live-score">Счёт: <strong id="liveScore">0</strong></div>
+          <div style="display:flex; gap:10px;">
+            <button id="submitBtn" class="btn btn-primary" type="button">Ответить</button>
+            <button id="nextBtn" class="btn btn-primary" type="button" style="display:none;">Далее →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+    <section id="resultScreen" class="screen">
+      <div class="panel">
+        <div class="wwcd-banner" id="wwcdBanner">
+          <div class="wwcd-sub">#1 / 100 • Выживший</div>
+          <div class="wwcd-main">Winner Winner Chicken Dinner!</div>
+        </div>
+
+        <div class="result-hero">
+          <div>
+            <div class="score-big"><span id="finalScore">0</span> / 30</div>
+            <div class="score-pct" id="finalPct">0% правильных ответов</div>
+          </div>
+          <div class="rank-card">
+            <div class="rank-label">Присвоенный ранг</div>
+            <div class="rank-name" id="rankName">Бронза</div>
+            <div class="rank-msg" id="rankMsg"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="result-actions">
+          <button id="restartBtn" class="btn btn-primary" type="button">Начать заново (новые 30 вопросов)</button>
+          <button id="toggleReviewBtn" class="btn btn-secondary" type="button">Показать разбор ответов</button>
+        </div>
+
+        <div class="review-wrap" id="reviewWrap"></div>
+      </div>
+    </section>
+
+    <div class="footer-note">PUBG: Battlegrounds Tactical Quiz • Работает полностью автономно</div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // =========================================================================
+    // БАНК ИЗ 60 УНИКАЛЬНЫХ ВОПРОСОВ ПО PUBG (средний и выше среднего уровень)
+    // Типы: single (одиночный), multi (множественный), input (ввод), matching (соответствие)
+    // Распределение: 20 single, 14 multi, 14 input, 12 matching = 60 вопросов
+    // =========================================================================
+    const QUESTION_BANK = [
+      // -------------------- SINGLE CHOICE (20 вопросов) --------------------
+      {
+        id: 1,
+        type: "single",
+        category: "Оружие и калибры",
+        question: "Какой калибр боеприпасов использует пулемёт MG3 из аирдропа?",
+        options: ["7.62 мм", "5.56 мм", ".300 Magnum", "9 мм"],
+        answer: 0,
+        explanation: "MG3 питается патронами калибра 7.62 мм и имеет два режима скорострельности: 660 и 990 выстрелов в минуту."
+      },
+      {
+        id: 2,
+        type: "single",
+        category: "Карты",
+        question: "Какой размер имеет классическая карта Miramar?",
+        options: ["8×8 км", "6×6 км", "4×4 км", "2×2 км"],
+        answer: 0,
+        explanation: "Miramar, как и Erangel, Taego, Deston и Rondo, относится к полноразмерным картам 8×8 км."
+      },
+      {
+        id: 3,
+        type: "single",
+        category: "Механики",
+        question: "Сколько единиц энергии (буста) восстанавливает один Энергетик (Energy Drink)?",
+        options: ["40", "60", "25", "75"],
+        answer: 0,
+        explanation: "Энергетик даёт 40 буста, Болеутоляющее — 60, а Шприц с адреналином — 100."
+      },
+      {
+        id: 4,
+        type: "single",
+        category: "Оружие и обвесы",
+        question: "Какая винтовка в PUBG стреляет патронами 5.56 мм и имеет встроенные сошки?",
+        options: ["QBU", "Mini14", "Mk12", "SLR"],
+        answer: 0,
+        explanation: "Обе (QBU и Mk12) имеют сошки, но в классическом вопросе про эксклюзив Sanhok чаще отмечают QBU — она заменила Mini14 на Sanhok и имеет встроенные сошки."
+      },
+      {
+        id: 5,
+        type: "single",
+        category: "Броня и урон",
+        question: "Сколько процентов урона поглощает неповреждённый шлем 3-го уровня (Алтын / Spetsnaz Helmet)?",
+        options: ["55%", "40%", "30%", "65%"],
+        answer: 0,
+        explanation: "Шлем 1-го уровня поглощает 30%, 2-го — 40%, а 3-го уровня — 55% урона (именно поэтому он спасает от ваншота с Kar98k/M24)."
+      },
+      {
+        id: 6,
+        type: "single",
+        category: "Транспорт",
+        question: "На какой карте впервые появился уникальный транспорт BRDM-2 (амфибия из сигнальной ракеты)?",
+        options: ["Erangel (вызывается на всех картах ракетницей вне зоны)", "Только Miramar", "Только Vikendi", "Только Karakin"],
+        answer: 0,
+        explanation: "BRDM-2 был добавлен в обновлении 4.1 (вместе с обновлённым Erangel) и вызывается сигнальной ракетницей за пределами безопасной зоны."
+      },
+      {
+        id: 7,
+        type: "single",
+        category: "Оружие и калибры",
+        question: "Какое из этих оружий НЕ относится к снайперским винтовкам с продольно-скользящим затвором (Bolt-Action)?",
+        options: ["Mk14", "M24", "AWM", "Mosin-Nagant"],
+        answer: 0,
+        explanation: "Mk14 — это марксманская винтовка (DMR) с полуавтоматическим и автоматическим режимом огня."
+      },
+      {
+        id: 8,
+        type: "single",
+        category: "Карты",
+        question: "Какая карта в PUBG имеет самую маленькую площадь (1×1 км)?",
+        options: ["Haven", "Karakin", "Paramo", "Sanhok"],
+        answer: 0,
+        explanation: "Haven — компактная ночная городская карта размером 1×1 км с ботами-охранниками и вертолётом-разведчиком."
+      },
+      {
+        id: 9,
+        type: "single",
+        category: "Механики",
+        question: "Сколько секунд требуется, чтобы использовать Аптечку первой помощи (First Aid Kit)?",
+        options: ["6 секунд", "4 секунды", "8 секунд", "10 секунд"],
+        answer: 0,
+        explanation: "Бинт — 4 секунды, Аптечка первой помощи — 6 секунд, Медкит — 8 секунд."
+      },
+      {
+        id: 10,
+        type: "single",
+        category: "Оружие и обвесы",
+        question: "Какое дульное устройство для дробовиков в PUBG уменьшает разброс дроби?",
+        options: ["Чок (Choke)", "Компенсатор", "Пламегаситель", "Глушитель"],
+        answer: 0,
+        explanation: "Чок сужает кучность дроби, позволяя эффективно стрелять на чуть более дальнюю дистанцию."
+      },
+      {
+        id: 11,
+        type: "single",
+        category: "История и киберспорт",
+        question: "В каком году PUBG вышла из раннего доступа Steam в релиз версии 1.0?",
+        options: ["2017", "2016", "2018", "2019"],
+        answer: 0,
+        explanation: "Релиз PUBG 1.0 состоялся 20 декабря 2017 года вместе с выходом карты Miramar."
+      },
+      {
+        id: 12,
+        type: "single",
+        category: "Баллистика",
+        question: "У какой из перечисленных винтовок калибра 5.56 мм самая высокая начальная скорость пули?",
+        options: ["Mini14", "M416", "SCAR-L", "QBZ"],
+        answer: 0,
+        explanation: "Mini14 славится одной из самых высоких скоростей пули в игре (~990 м/с), благодаря чему имеет очень пологую траекторию."
+      },
+      {
+        id: 13,
+        type: "single",
+        category: "Механики",
+        question: "Какой предмет позволяет сбивать замки или пробивать хрупкие стены на карте Karakin?",
+        options: ["Липкая бомба (Sticky Bomb)", "Осколочная граната", "Коктейль Молотова", "Светошумовая граната"],
+        answer: 0,
+        explanation: "На Karakin липкие бомбы используются для разрушения тонких стен и открытия скрытых бункеров."
+      },
+      {
+        id: 14,
+        type: "single",
+        category: "Оружие и калибры",
+        question: "Какое оружие в PUBG использует патроны .300 Magnum?",
+        options: ["AWM", "Lynx AMR", "M24", "Kar98k"],
+        answer: 0,
+        explanation: "AWM использует уникальные патроны .300 Magnum, тогда как Lynx AMR питается патронами .50 BMG."
+      },
+      {
+        id: 15,
+        type: "single",
+        category: "Карты",
+        question: "На какой карте впервые появилась система возрождения через ГУЛАГ (Comeback BR)?",
+        options: ["Taego", "Vikendi", "Deston", "Erangel"],
+        answer: 0,
+        explanation: "Comeback BR впервые был представлен на карте Taego (8×8 км, Южная Корея)."
+      },
+      {
+        id: 16,
+        type: "single",
+        category: "Оружие и обвесы",
+        question: "Какой прицел можно установить на все штурмовые винтовки, но НЕ нельзя установить на P90?",
+        options: ["6x прицел", "Коллиматор", "Голографический прицел", "2x прицел"],
+        answer: 0,
+        explanation: "P90 из аирдропа поставляется с уникальным встроенным прицелом, на него нельзя ставить другие прицелы."
+      },
+      {
+        id: 17,
+        type: "single",
+        category: "Механики",
+        question: "Какую максимальную защиту даёт сковорода (Pan) в PUBG?",
+        options: ["Полностью блокирует пули", "Снижает урон на 50%", "Блокирует только 9 мм", "Защищает только от гранат"],
+        answer: 0,
+        explanation: "Сковорода является легендарной непробиваемой бронёй 4-го уровня — она полностью отражает любые пули."
+      },
+      {
+        id: 18,
+        type: "single",
+        category: "История и киберспорт",
+        question: "Кто является главным создателем концепции и первым креативным директором PUBG?",
+        options: ["Брендан Грин (PlayerUnknown)", "Гейб Ньюэлл", "Джефф Каплан", "Тим Суини"],
+        answer: 0,
+        explanation: "Брендан Грин, известный под ником PlayerUnknown, создал моды Battle Royale для Arma 2/3 и возглавил разработку PUBG."
+      },
+      {
+        id: 19,
+        type: "single",
+        category: "Транспорт",
+        question: "Какой транспорт в PUBG может взлетать в воздух?",
+        options: ["Мотопланер (Motor Glider)", "Багги", "Мирадо", "Гидроцикл"],
+        answer: 0,
+        explanation: "Мотопланер — двухместный летательный аппарат, требующий разгона и топлива (бензина)."
+      },
+      {
+        id: 20,
+        type: "single",
+        category: "Механики",
+        question: "Какой эффект даёт максимальная (4-я) ступень шкалы энергии (буста)?",
+        options: ["Повышенная скорость бега и максимальный реген HP", "Невидимость для ботов", "Снижение отдачи на 30%", "Иммунитет к синей зоне"],
+        answer: 0,
+        explanation: "4-я ступень буста даёт +6.2% к скорости бега и восстанавливает максимальное количество HP каждые 8 секунд."
+      },
+
+      // -------------------- MULTIPLE CHOICE (14 вопросов) --------------------
+      {
+        id: 21,
+        type: "multi",
+        category: "Оружие и калибры",
+        question: "Какие из перечисленных видов оружия используют патроны калибра 7.62 мм?",
+        options: ["AKM", "Beryl M762", "SCAR-L", "Mini14", "SLR"],
+        answers: [0, 1, 4],
+        explanation: "AKM, Beryl M762 и SLR используют 7.62 мм. SCAR-L и Mini14 используют 5.56 мм."
+      },
+      {
+        id: 22,
+        type: "multi",
+        category: "Оружие и обвесы",
+        question: "Выберите все штурмовые винтовки (AR), которые можно найти в обычном луте (не только в аирдропе):",
+        options: ["M416", "Groza", "AUG", "G36C", "FAMAS"],
+        answers: [0, 2, 3],
+        explanation: "AUG давно переведён в обычный лут, M416 и G36C (Vikendi) также доступны на карте. Groza и FAMAS — аирдроп."
+      },
+      {
+        id: 23,
+        type: "multi",
+        category: "Карты",
+        question: "Какие из перечисленных карт имеют размер 8×8 км?",
+        options: ["Erangel", "Miramar", "Sanhok", "Taego", "Karakin"],
+        answers: [0, 1, 3],
+        explanation: "Erangel, Miramar и Taego — 8×8 км. Sanhok — 4×4 км, Karakin — 2×2 км."
+      },
+      {
+        id: 24,
+        type: "multi",
+        category: "Механики",
+        question: "Какие предметы способны восстановить здоровье (HP) ВЫШЕ отметки 75% напрямую (без учёта буста)?",
+        options: ["Бинт (Bandage)", "Аптечка первой помощи (First Aid)", "Медкит (Med Kit)", "Энергетик"],
+        answers: [2],
+        explanation: "Только Медкит напрямую лечит до 100% HP. Бинты и Аптечка первой помощи останавливаются на 75%, а Энергетик лечит через буст."
+      },
+      {
+        id: 25,
+        type: "multi",
+        category: "Обвесы",
+        question: "Какие рукоятки снижают ВЕРТИКАЛЬНУЮ отдачу (по сравнению со стрельбой без рукоятки)?",
+        options: ["Вертикальная рукоятка", "Угловая рукоятка", "Полурукоятка (Half Grip)", "Лазерный прицел"],
+        answers: [0, 2],
+        explanation: "Вертикальная и полурукоятка снижают вертикальную отдачу. Угловая влияет на горизонтальную и скорость прицеливания, лазер — на стрельбу от бедра."
+      },
+      {
+        id: 26,
+        type: "multi",
+        category: "Оружие и калибры",
+        question: "Какие из перечисленных пистолетов-пулемётов используют патроны 9 мм?",
+        options: ["UMP45", "Vector", "MP5K", "PP-19 Bizon", "Tommy Gun"],
+        answers: [1, 2, 3],
+        explanation: "Vector, MP5K и Bizon используют 9 мм. UMP45 и Tommy Gun — .45 ACP."
+      },
+      {
+        id: 27,
+        type: "multi",
+        category: "Аирдроп",
+        question: "Какие виды оружия можно получить из стандартного аирдропа (Ящик снабжения)?",
+        options: ["AWM", "Groza", "Kar98k", "MG3", "M24"],
+        answers: [0, 1, 3],
+        explanation: "AWM, Groza и MG3 — эксклюзивное оружие из аирдропа. Kar98k и M24 встречаются в обычном луте."
+      },
+      {
+        id: 28,
+        type: "multi",
+        category: "Карты",
+        question: "Выберите карты, на которых присутствуют динамические зоны или опасные природные явления (например, буря/песчаная буря/вулкан):",
+        options: ["Vikendi (снежная буря)", "Miramar (песчаная буря)", "Paramo (лава/вулкан)", "Sanhok (только красная зона)"],
+        answers: [0, 1, 2],
+        explanation: "Vikendi известна метелями, Miramar — песчаными бурями, Paramo — активным вулканом и потоками лавы."
+      },
+      {
+        id: 29,
+        type: "multi",
+        category: "Механики",
+        question: "Что НЕ даёт возможность использовать Аптечку первой помощи или Бинт?",
+        options: ["Полное здоровье (100% HP)", "Здоровье ровно 80% HP", "Здоровье 50% HP", "Нахождение за рулём едущей машины"],
+        answers: [0, 1],
+        explanation: "Обычные бинты и First Aid Kit нельзя применить, если здоровье уже 75% или выше (включая 80% и 100%)."
+      },
+      {
+        id: 30,
+        type: "multi",
+        category: "Оружие и обвесы",
+        question: "На какое оружие можно установить тактический приклад (Tactical Stock)?",
+        options: ["M416", "Vector", "AKM", "MP5K", "SCAR-L"],
+        answers: [0, 1, 3],
+        explanation: "Тактический приклад устанавливается на M416, Vector, MP5K, M16A4, Mk47 Mutant (и др. совместимые), но не на AKM и SCAR-L."
+      },
+      {
+        id: 31,
+        type: "multi",
+        category: "Транспорт",
+        question: "Какие виды транспорта в PUBG относятся к водным?",
+        options: ["PG-117 (Катер)", "Aquarail (Гидроцикл)", "BRDM-2 (Амфибия)", "Мирадо"],
+        answers: [0, 1, 2],
+        explanation: "Катер и гидроцикл — чисто водные, а BRDM-2 является амфибией и свободно передвигается по воде."
+      },
+      {
+        id: 32,
+        type: "multi",
+        category: "Броня и экипировка",
+        question: "Какие из этих предметов увеличивают максимальную переносимую вместимость инвентаря?",
+        options: ["Рюкзак", "Бронежилет", "Ремень (Utility Belt)", "Каска (Шлем)"],
+        answers: [0, 1, 2],
+        explanation: "Вместимость увеличивают рюкзак, бронежилет (+50) и утилити-ремень (исторически +50). Шлем не добавляет объём."
+      },
+      {
+        id: 33,
+        type: "multi",
+        category: "Оружие и калибры",
+        question: "Выберите все полуавтоматические марксманские винтовки (DMR) в игре:",
+        options: ["SKS", "SLR", "VSS", "M24", "Mk12"],
+        answers: [0, 1, 2, 4],
+        explanation: "SKS, SLR, VSS и Mk12 — DMR. M24 — болтовая снайперская винтовка (SR)."
+      },
+      {
+        id: 34,
+        type: "multi",
+        category: "Механики",
+        question: "Какие гранаты наносят прямой урон здоровью или поджигают область?",
+        options: ["Осколочная граната", "Коктейль Молотова", "Дымовая граната", "Липкая бомба"],
+        answers: [0, 1, 3],
+        explanation: "Дымовая граната не наносит урона и служит только для создания визуальной завесы."
+      },
+
+      // -------------------- INPUT WORD / NUMBER (14 вопросов) --------------------
+      {
+        id: 35,
+        type: "input",
+        category: "Механики",
+        question: "Сколько единиц здоровья (HP) у полностью здорового персонажа в PUBG?",
+        answers: ["100"],
+        placeholder: "Введите число",
+        explanation: "Базовый максимум здоровья любого игрока в PUBG — 100 HP."
+      },
+      {
+        id: 36,
+        type: "input",
+        category: "Карты",
+        question: "Как называется первая (самая классическая) карта в PUBG размером 8×8 км?",
+        answers: ["erangel", "эрангель"],
+        placeholder: "Например: Miramar",
+        explanation: "Erangel (Эрангель) — культовая первая карта PUBG, вдохновлённая советской эстетикой."
+      },
+      {
+        id: 37,
+        type: "input",
+        category: "Оружие и калибры",
+        question: "Какой калибр (число с точкой) использует легендарная штурмовая винтовка M416?",
+        answers: ["5.56", "5,56", "5.56мм", "5.56 мм", "5,56 мм"],
+        placeholder: "Например: 7.62",
+        explanation: "M416, SCAR-L, Mini14 и QBZ используют патроны калибра 5.56 мм."
+      },
+      {
+        id: 38,
+        type: "input",
+        category: "Механики",
+        question: "Сколько игроков участвует в стандартном классическом матче (не на мини-картах вроде Karakin/Haven)?",
+        answers: ["100"],
+        placeholder: "Введите число",
+        explanation: "Классический формат PUBG — высадка 100 игроков на одну карту."
+      },
+      {
+        id: 39,
+        type: "input",
+        category: "Оружие и калибры",
+        question: "Как называется единственная в игре бесшумная снайперская винтовка калибра 9 мм со встроенным 4x прицелом?",
+        answers: ["vss", "всс", "винторез", "vss vintorez"],
+        placeholder: "Введите название (англ. или рус.)",
+        explanation: "VSS (Винторез) имеет встроенный глушитель и оптику 4x, использует дешёвые патроны 9 мм."
+      },
+      {
+        id: 40,
+        type: "input",
+        category: "Механики",
+        question: "Какой максимальный уровень имеет лучший бронежилет, шлем и рюкзак в стандартном матче?",
+        answers: ["3", "третий"],
+        placeholder: "Введите цифру",
+        explanation: "Вся защитная экипировка и рюкзаки в PUBG делятся на 1, 2 и 3 уровень."
+      },
+      {
+        id: 41,
+        type: "input",
+        category: "Карты",
+        question: "Как называется пустынная карта PUBG размером 8×8 км?",
+        answers: ["miramar", "мирамар"],
+        placeholder: "Введите название карты",
+        explanation: "Miramar (Мирамар) — огромная пустынная карта с открытыми холмами и городами."
+      },
+      {
+        id: 42,
+        type: "input",
+        category: "Оружие и калибры",
+        question: "Как называется трёхбуквенная болтовая снайперская винтовка из аирдропа, способная пробить шлем 3-го уровня одним выстрелом в голову?",
+        answers: ["awm", "авм"],
+        placeholder: "Три буквы",
+        explanation: "AWM калибра .300 Magnum — единственная классическая винтовка, гарантированно убивающая в голову даже через 3-й шлем."
+      },
+      {
+        id: 43,
+        type: "input",
+        category: "Механики",
+        question: "Сколько единиц энергии (буста) восстанавливает Болеутоляющее (Painkiller)?",
+        answers: ["60"],
+        placeholder: "Введите число",
+        explanation: "Болеутоляющее даёт 60 буста (против 40 у энергетика и 100 у шприца с адреналином)."
+      },
+      {
+        id: 44,
+        type: "input",
+        category: "Оружие и обвесы",
+        question: "Какой максимальный по кратности оптический прицел существует в PUBG?",
+        answers: ["15", "15x", "x15", "15х", "х15"],
+        placeholder: "Например: 8x",
+        explanation: "Прицел 15x выпадает исключительно из аирдропа и является самой мощной оптикой в игре."
+      },
+      {
+        id: 45,
+        type: "input",
+        category: "Карты",
+        question: "Как называется заснеженная карта PUBG?",
+        answers: ["vikendi", "викенди"],
+        placeholder: "Введите название карты",
+        explanation: "Vikendi (Викенди) — зимняя карта с замком, космодромом и следами на снегу."
+      },
+      {
+        id: 46,
+        type: "input",
+        category: "Механики",
+        question: "Сколько секунд требуется на использование Медкита (Med Kit), восстанавливающего 100% HP?",
+        answers: ["8", "8 сек", "8 секунд"],
+        placeholder: "Введите число",
+        explanation: "Медкит применяется ровно 8 секунд."
+      },
+      {
+        id: 47,
+        type: "input",
+        category: "Карты",
+        question: "Какая карта PUBG размером 4×4 км посвящена тропическим джунглям?",
+        answers: ["sanhok", "санок", "сахок"],
+        placeholder: "Введите название карты",
+        explanation: "Sanhok (Санок) — динамичная карта 4×4 км в духе Юго-Восточной Азии."
+      },
+      {
+        id: 48,
+        type: "input",
+        category: "Механики",
+        question: "До какого процента HP (число) максимально лечит Аптечка первой помощи (First Aid Kit)?",
+        answers: ["75", "75%"],
+        placeholder: "Введите число",
+        explanation: "First Aid Kit поднимает здоровье только до 75% HP; остальное нужно добирать бустом или медкитом."
+      },
+
+      // -------------------- MATCHING (12 вопросов) --------------------
+      {
+        id: 49,
+        type: "matching",
+        category: "Оружие и калибры",
+        question: "Соотнесите оружие с калибром боеприпасов:",
+        pairs: [
+          { left: "M416", right: "5.56 мм" },
+          { left: "Beryl M762", right: "7.62 мм" },
+          { left: "UMP45", right: ".45 ACP" },
+          { left: "AWM", right: ".300 Magnum" }
+        ],
+        explanation: "M416 — 5.56 мм, Beryl — 7.62 мм, UMP45 — .45 ACP, AWM — .300 Magnum."
+      },
+      {
+        id: 50,
+        type: "matching",
+        category: "Карты",
+        question: "Соотнесите карту PUBG с её размером:",
+        pairs: [
+          { left: "Erangel", right: "8×8 км" },
+          { left: "Sanhok", right: "4×4 км" },
+          { left: "Karakin", right: "2×2 км" },
+          { left: "Haven", right: "1×1 км" }
+        ],
+        explanation: "Erangel — 8×8, Sanhok — 4×4, Karakin — 2×2, Haven — 1×1 км."
+      },
+      {
+        id: 51,
+        type: "matching",
+        category: "Механики",
+        question: "Соотнесите предмет восстановления энергии (буста) с количеством очков:",
+        pairs: [
+          { left: "Энергетик", right: "+40 буста" },
+          { left: "Болеутоляющее", right: "+60 буста" },
+          { left: "Шприц с адреналином", right: "+100 буста" }
+        ],
+        explanation: "Энергетик даёт 40, болеутоляющее — 60, шприц с адреналином — 100 буста."
+      },
+      {
+        id: 52,
+        type: "matching",
+        category: "Броня и экипировка",
+        question: "Соотнесите уровень шлема с процентом поглощаемого урона:",
+        pairs: [
+          { left: "Шлем 1 уровня", right: "30% защиты" },
+          { left: "Шлем 2 уровня", right: "40% защиты" },
+          { left: "Шлем 3 уровня", right: "55% защиты" }
+        ],
+        explanation: "Поглощение урона шлемами: 1 ур. — 30%, 2 ур. — 40%, 3 ур. — 55%."
+      },
+      {
+        id: 53,
+        type: "matching",
+        category: "Оружие и обвесы",
+        question: "Соотнесите дульный обвес с его главным эффектом:",
+        pairs: [
+          { left: "Компенсатор", right: "Максимально снижает отдачу" },
+          { left: "Пламегаситель", right: "Скрывает вспышку и слегка гасит отдачу" },
+          { left: "Глушитель", right: "Сильно уменьшает звук выстрела" },
+          { left: "Чок (Choke)", right: "Уменьшает разброс дроби" }
+        ],
+        explanation: "Каждый дульный модуль заточен под конкретную задачу: контроль, скрытность или кучность дроби."
+      },
+      {
+        id: 54,
+        type: "matching",
+        category: "Механики",
+        question: "Соотнесите лечащий предмет со временем его применения:",
+        pairs: [
+          { left: "Бинт (Bandage)", right: "4 секунды" },
+          { left: "Аптечка первой помощи", right: "6 секунд" },
+          { left: "Медкит (Med Kit)", right: "8 секунд" }
+        ],
+        explanation: "Бинт — 4 сек, First Aid Kit — 6 сек, Med Kit — 8 сек."
+      },
+      {
+        id: 55,
+        type: "matching",
+        category: "Карты",
+        question: "Соотнесите карту с её главной атмосферной особенностью:",
+        pairs: [
+          { left: "Miramar", right: "Пустыня и песчаные бури" },
+          { left: "Vikendi", right: "Снег и метели" },
+          { left: "Sanhok", right: "Тропические джунгли" },
+          { left: "Paramo", right: "Вулкан и лава" }
+        ],
+        explanation: "Каждая карта в PUBG имеет свой уникальный биом и погодную специфику."
+      },
+      {
+        id: 56,
+        type: "matching",
+        category: "Оружие",
+        question: "Соотнесите оружие с его классом:",
+        pairs: [
+          { left: "Kar98k", right: "Снайперская винтовка (SR)" },
+          { left: "SLR", right: "Марксманская винтовка (DMR)" },
+          { left: "Vector", right: "Пистолет-пулемёт (SMG)" },
+          { left: "S12K", right: "Дробовик (SG)" }
+        ],
+        explanation: "Kar98k — SR, SLR — DMR, Vector — SMG, S12K — полуавтоматический дробовик."
+      },
+      {
+        id: 57,
+        type: "matching",
+        category: "Транспорт",
+        question: "Соотнесите транспорт с его категорией:",
+        pairs: [
+          { left: "UAZ", right: "Внедорожник" },
+          { left: "Motor Glider", right: "Воздушный транспорт" },
+          { left: "Aquarail", right: "Водный гидроцикл" },
+          { left: "BRDM-2", right: "Бронированная амфибия" }
+        ],
+        explanation: "Транспорт PUBG охватывает сушу, воду и воздух."
+      },
+      {
+        id: 58,
+        type: "matching",
+        category: "Оружие и калибры",
+        question: "Соотнесите редкое оружие с его уникальным или основным калибром:",
+        pairs: [
+          { left: "VSS", right: "9 мм" },
+          { left: "MG3", right: "7.62 мм" },
+          { left: "S686", right: "12 калибр" },
+          { left: "Lynx AMR", right: ".50 BMG" }
+        ],
+        explanation: "VSS — 9 мм, MG3 — 7.62 мм, S686 — 12 gauge, Lynx AMR — .50 BMG."
+      },
+      {
+        id: 59,
+        type: "matching",
+        category: "Метательные предметы",
+        question: "Соотнесите гранату с её основным назначением:",
+        pairs: [
+          { left: "Дымовая граната", right: "Визуальное укрытие при резе/перебежке" },
+          { left: "Светошумовая (Flash)", right: "Временное ослепление и оглушение" },
+          { left: "Коктейль Молотова", right: "Поджог зоны и укрытий" },
+          { left: "Осколочная (Frag)", right: "Мгновенный взрывной урон" }
+        ],
+        explanation: "Грамотная комбинация гранат — ключ к победе в финальных кругах."
+      },
+      {
+        id: 60,
+        type: "matching",
+        category: "Карты и локации",
+        question: "Соотнесите знаменитую горячую точку (Hot Drop) с картой:",
+        pairs: [
+          { left: "Pochinki", right: "Erangel" },
+          { left: "Pecado", right: "Miramar" },
+          { left: "Bootcamp", right: "Sanhok" },
+          { left: "Castle", right: "Vikendi" }
+        ],
+        explanation: "Эти локации известны как самые массовые и жёсткие точки высадки на своих картах."
+      }
+    ];
+
+    // =========================================================================
+    // УТИЛИТЫ
+    // =========================================================================
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/\s+/g, " ");
+    }
+
+    function getTypeLabel(type) {
+      switch (type) {
+        case "single": return "Одиночный выбор";
+        case "multi": return "Множественный выбор";
+        case "input": return "Ввод ответа";
+        case "matching": return "Соответствие";
+        default: return "Вопрос";
+      }
+    }
+
+    function getRank(score) {
+      if (score <= 5) return { name: "Бронза (Bronze)", wwcd: false, msg: "Учебный полигон ждёт — изучай лут и возвращайся!" };
+      if (score <= 10) return { name: "Серебро (Silver)", wwcd: false, msg: "Неплохая высадка, но до топ-1 ещё нужно потренироваться." };
+      if (score <= 14) return { name: "Золото (Gold)", wwcd: false, msg: "Совсем близко к победе! Не хватило пары попаданий." };
+      if (score <= 19) return { name: "Платина (Platinum)", wwcd: true, msg: "Уверенный топ-1! Ты отлично знаешь базу PUBG." };
+      if (score <= 23) return { name: "Алмаз (Diamond)", wwcd: true, msg: "Сильный уровень! Отличное понимание баллистики и карт." };
+      if (score <= 26) return { name: "Корона (Crown)", wwcd: true, msg: "Почти киберспорт! Ошибок совсем немного." };
+      if (score <= 28) return { name: "Ас (Ace)", wwcd: true, msg: "Элитный боец! Твоим знаниям позавидует любой сквад." };
+      return { name: "Завоеватель (Conqueror)", wwcd: true, msg: "Абсолютный топ рейтинга! Легенда поля боя!" };
+    }
+
+    // =========================================================================
+    // СОСТОЯНИЕ ИГРЫ
+    // =========================================================================
+    const state = {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answeredCurrent: false,
+      selectedSingle: null,
+      selectedMulti: new Set(),
+      history: [],
+      stats: {
+        single: { total: 0, ok: 0 },
+        multi: { total: 0, ok: 0 },
+        input: { total: 0, ok: 0 },
+        matching: { total: 0, ok: 0 }
+      }
+    };
+
+    // DOM ссылки
+    const screens = {
+      start: document.getElementById("startScreen"),
+      quiz: document.getElementById("quizScreen"),
+      result: document.getElementById("resultScreen")
+    };
+
+    const el = {
+      hudStatus: document.getElementById("hudStatus"),
+      startBtn: document.getElementById("startBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      qIndex: document.getElementById("qIndex"),
+      qCategory: document.getElementById("qCategory"),
+      qType: document.getElementById("qType"),
+      progressFill: document.getElementById("progressFill"),
+      questionText: document.getElementById("questionText"),
+      questionHint: document.getElementById("questionHint"),
+      interactionArea: document.getElementById("interactionArea"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackText: document.getElementById("feedbackText"),
+      liveScore: document.getElementById("liveScore"),
+      submitBtn: document.getElementById("submitBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      wwcdBanner: document.getElementById("wwcdBanner"),
+      finalScore: document.getElementById("finalScore"),
+      finalPct: document.getElementById("finalPct"),
+      rankName: document.getElementById("rankName"),
+      rankMsg: document.getElementById("rankMsg"),
+      statsGrid: document.getElementById("statsGrid"),
+      toggleReviewBtn: document.getElementById("toggleReviewBtn"),
+      reviewWrap: document.getElementById("reviewWrap")
+    };
+
+    function showScreen(name) {
+      Object.keys(screens).forEach(k => screens[k].classList.remove("active"));
+      screens[name].classList.add("active");
+      if (name === "start") el.hudStatus.textContent = "ЛОББИ";
+      if (name === "quiz") el.hudStatus.textContent = "В БОЮ";
+      if (name === "result") el.hudStatus.textContent = "ИТОГИ МАТЧА";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // ПОДГОТОВКА 30 СЛУЧАЙНЫХ ВОПРОСОВ И ПЕРЕМЕШИВАНИЕ ВАРИАНТОВ
+    // =========================================================================
+    function prepareQuestion(raw) {
+      const q = {
+        id: raw.id,
+        type: raw.type,
+        category: raw.category,
+        question: raw.question,
+        explanation: raw.explanation
+      };
+
+      if (raw.type === "single") {
+        const indexed = raw.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === raw.answer
+        }));
+        const shuffled = shuffleArray(indexed);
+        q.options = shuffled.map(x => x.text);
+        q.correctIndex = shuffled.findIndex(x => x.isCorrect);
+      } else if (raw.type === "multi") {
+        const indexed = raw.options.map((text, idx) => ({
+          text,
+          isCorrect: raw.answers.includes(idx)
+        }));
+        const shuffled = shuffleArray(indexed);
+        q.options = shuffled.map(x => x.text);
+        q.correctIndices = shuffled
+          .map((x, idx) => (x.isCorrect ? idx : -1))
+          .filter(idx => idx !== -1)
+          .sort((a, b) => a - b);
+      } else if (raw.type === "input") {
+        q.answers = raw.answers.map(normalizeText);
+        q.displayAnswer = raw.answers[0];
+        q.placeholder = raw.placeholder || "Введите ответ";
+      } else if (raw.type === "matching") {
+        q.pairs = raw.pairs.map(p => ({ left: p.left, right: p.right }));
+        q.rightPool = shuffleArray(raw.pairs.map(p => p.right));
+      }
+
+      return q;
+    }
+
+    function startQuiz() {
+      const picked = shuffleArray(QUESTION_BANK).slice(0, 30);
+      state.questions = picked.map(prepareQuestion);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.answeredCurrent = false;
+      state.selectedSingle = null;
+      state.selectedMulti = new Set();
+      state.history = [];
+      state.stats = {
+        single: { total: 0, ok: 0 },
+        multi: { total: 0, ok: 0 },
+        input: { total: 0, ok: 0 },
+        matching: { total: 0, ok: 0 }
+      };
+
+      el.reviewWrap.classList.remove("open");
+      el.toggleReviewBtn.textContent = "Показать разбор ответов";
+      el.liveScore.textContent = "0";
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    // =========================================================================
+    // РЕНДЕР ТЕКУЩЕГО ВОПРОСА
+    // =========================================================================
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.answeredCurrent = false;
+      state.selectedSingle = null;
+      state.selectedMulti = new Set();
+
+      el.qIndex.textContent = String(state.currentIndex + 1);
+      el.qCategory.textContent = q.category;
+      el.qType.textContent = getTypeLabel(q.type);
+      el.progressFill.style.width = `${((state.currentIndex) / state.questions.length) * 100}%`;
+      el.questionText.textContent = q.question;
+
+      el.feedbackBox.className = "feedback-box";
+      el.feedbackTitle.textContent = "";
+      el.feedbackText.textContent = "";
+      el.submitBtn.style.display = "inline-flex";
+      el.submitBtn.disabled = true;
+      el.nextBtn.style.display = "none";
+      el.nextBtn.textContent = state.currentIndex === state.questions.length - 1 ? "Завершить матч →" : "Далее →";
+
+      el.interactionArea.innerHTML = "";
+
+      if (q.type === "single") {
+        el.questionHint.textContent = "Выберите один правильный вариант.";
+        const list = document.createElement("div");
+        list.className = "options-list";
+        const letters = ["A", "B", "C", "D", "E"];
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.dataset.index = String(idx);
+          btn.innerHTML = `<span class="opt-marker">${letters[idx]}</span><span>${opt}</span>`;
+          btn.addEventListener("click", () => {
+            if (state.answeredCurrent) return;
+            state.selectedSingle = idx;
+            list.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            el.submitBtn.disabled = false;
+          });
+          list.appendChild(btn);
+        });
+        el.interactionArea.appendChild(list);
+      }
+
+      if (q.type === "multi") {
+        el.questionHint.textContent = `Выберите ВСЕ правильные варианты (правильных: ${q.correctIndices.length}).`;
+        const list = document.createElement("div");
+        list.className = "options-list";
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.dataset.index = String(idx);
+          btn.innerHTML = `<span class="opt-marker">✓</span><span>${opt}</span>`;
+          btn.addEventListener("click", () => {
+            if (state.answeredCurrent) return;
+            if (state.selectedMulti.has(idx)) {
+              state.selectedMulti.delete(idx);
+              btn.classList.remove("selected");
+            } else {
+              state.selectedMulti.add(idx);
+              btn.classList.add("selected");
+            }
+            el.submitBtn.disabled = state.selectedMulti.size === 0;
+          });
+          list.appendChild(btn);
+        });
+        el.interactionArea.appendChild(list);
+      }
+
+      if (q.type === "input") {
+        el.questionHint.textContent = "Введите ответ вручную (регистр и лишние пробелы не имеют значения).";
+        const wrap = document.createElement("div");
+        wrap.className = "input-wrap";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "textAnswerInput";
+        input.className = "text-answer";
+        input.placeholder = q.placeholder;
+        input.autocomplete = "off";
+        input.addEventListener("input", () => {
+          if (state.answeredCurrent) return;
+          el.submitBtn.disabled = input.value.trim().length === 0;
+        });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !el.submitBtn.disabled && !state.answeredCurrent) {
+            checkAnswer();
+          }
+        });
+        wrap.appendChild(input);
+        el.interactionArea.appendChild(wrap);
+        setTimeout(() => input.focus(), 50);
+      }
+
+      if (q.type === "matching") {
+        el.questionHint.textContent = "Подберите верное соответствие для каждого элемента.";
+        const grid = document.createElement("div");
+        grid.className = "matching-grid";
+
+        q.pairs.forEach((pair, idx) => {
+          const row = document.createElement("div");
+          row.className = "match-row";
+          row.dataset.index = String(idx);
+
+          const left = document.createElement("div");
+          left.className = "match-left";
+          left.textContent = pair.left;
+
+          const select = document.createElement("select");
+          select.className = "match-select";
+          select.dataset.index = String(idx);
+
+          const defOpt = document.createElement("option");
+          defOpt.value = "";
+          defOpt.textContent = "— Выберите пару —";
+          select.appendChild(defOpt);
+
+          q.rightPool.forEach(rText => {
+            const o = document.createElement("option");
+            o.value = rText;
+            o.textContent = rText;
+            select.appendChild(o);
+          });
+
+          select.addEventListener("change", () => {
+            if (state.answeredCurrent) return;
+            const selects = grid.querySelectorAll(".match-select");
+            const allSelected = Array.from(selects).every(s => s.value !== "");
+            el.submitBtn.disabled = !allSelected;
+          });
+
+          row.appendChild(left);
+          row.appendChild(select);
+          grid.appendChild(row);
+        });
+        el.interactionArea.appendChild(grid);
+      }
+    }
+
+    // =========================================================================
+    // ПРОВЕРКА ОТВЕТА
+    // =========================================================================
+    function checkAnswer() {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const q = state.questions[state.currentIndex];
+      let isCorrect = false;
+      let userAnswerText = "";
+      let correctAnswerText = "";
+
+      if (q.type === "single") {
+        const chosen = state.selectedSingle;
+        isCorrect = chosen === q.correctIndex;
+        userAnswerText = q.options[chosen];
+        correctAnswerText = q.options[q.correctIndex];
+
+        const buttons = el.interactionArea.querySelectorAll(".option-btn");
+        buttons.forEach(btn => {
+          const idx = Number(btn.dataset.index);
+          btn.disabled = true;
+          if (idx === q.correctIndex) btn.classList.add("correct");
+          else if (idx === chosen && !isCorrect) btn.classList.add("wrong");
+        });
+      }
+
+      if (q.type === "multi") {
+        const chosenArr = Array.from(state.selectedMulti).sort((a, b) => a - b);
+        const correctArr = q.correctIndices;
+        isCorrect =
+          chosenArr.length === correctArr.length &&
+          chosenArr.every((v, i) => v === correctArr[i]);
+
+        userAnswerText = chosenArr.map(i => q.options[i]).join(", ");
+        correctAnswerText = correctArr.map(i => q.options[i]).join(", ");
+
+        const buttons = el.interactionArea.querySelectorAll(".option-btn");
+        buttons.forEach(btn => {
+          const idx = Number(btn.dataset.index);
+          btn.disabled = true;
+          const isRight = correctArr.includes(idx);
+          const isPicked = state.selectedMulti.has(idx);
+          if (isRight) btn.classList.add("correct");
+          else if (isPicked && !isRight) btn.classList.add("wrong");
+        });
+      }
+
+      if (q.type === "input") {
+        const input = document.getElementById("textAnswerInput");
+        const rawVal = input.value;
+        const normVal = normalizeText(rawVal);
+        isCorrect = q.answers.includes(normVal);
+        input.disabled = true;
+        input.classList.add(isCorrect ? "correct" : "wrong");
+        userAnswerText = rawVal.trim();
+        correctAnswerText = q.displayAnswer;
+      }
+
+      if (q.type === "matching") {
+        const rows = el.interactionArea.querySelectorAll(".match-row");
+        let allRight = true;
+        const userPairs = [];
+        const rightPairs = [];
+
+        rows.forEach((row, idx) => {
+          const select = row.querySelector(".match-select");
+          const val = select.value;
+          const expected = q.pairs[idx].right;
+          select.disabled = true;
+          userPairs.push(`${q.pairs[idx].left} → ${val}`);
+          rightPairs.push(`${q.pairs[idx].left} → ${expected}`);
+
+          if (val === expected) {
+            row.classList.add("correct");
+          } else {
+            row.classList.add("wrong");
+            allRight = false;
+          }
+        });
+
+        isCorrect = allRight;
+        userAnswerText = userPairs.join("; ");
+        correctAnswerText = rightPairs.join("; ");
+      }
+
+      // Обновление счёта и статистики
+      state.stats[q.type].total += 1;
+      if (isCorrect) {
+        state.score += 1;
+        state.stats[q.type].ok += 1;
+      }
+      el.liveScore.textContent = String(state.score);
+
+      state.history.push({
+        num: state.currentIndex + 1,
+        type: getTypeLabel(q.type),
+        category: q.category,
+        question: q.question,
+        isCorrect,
+        userAnswerText,
+        correctAnswerText,
+        explanation: q.explanation
+      });
+
+      // Показать пояснение
+      el.feedbackBox.className = `feedback-box show ${isCorrect ? "correct" : "wrong"}`;
+      el.feedbackTitle.textContent = isCorrect ? "Верно!" : "Неверно";
+      el.feedbackText.innerHTML = isCorrect
+        ? q.explanation
+        : `<strong>Правильный ответ:</strong> ${correctAnswerText}<br />${q.explanation}`;
+
+      el.submitBtn.style.display = "none";
+      el.nextBtn.style.display = "inline-flex";
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    // =========================================================================
+    // ЭКРАН РЕЗУЛЬТАТОВ
+    // =========================================================================
+    function finishQuiz() {
+      el.progressFill.style.width = "100%";
+      const total = state.questions.length;
+      const pct = Math.round((state.score / total) * 100);
+      const rank = getRank(state.score);
+
+      el.finalScore.textContent = String(state.score);
+      el.finalPct.textContent = `${pct}% правильных ответов`;
+      el.rankName.textContent = rank.name;
+      el.rankMsg.textContent = rank.msg;
+
+      if (rank.wwcd) {
+        el.wwcdBanner.classList.add("show");
+      } else {
+        el.wwcdBanner.classList.remove("show");
+      }
+
+      // Статистика по типам
+      const typeNames = [
+        ["single", "Одиночный выбор"],
+        ["multi", "Множественный выбор"],
+        ["input", "Ввод ответа"],
+        ["matching", "Соответствие"]
+      ];
+      el.statsGrid.innerHTML = typeNames.map(([key, label]) => {
+        const s = state.stats[key];
+        return `
+          <div class="stat-box">
+            <div class="s-type">${label}</div>
+            <div class="s-val">${s.ok} / ${s.total}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Разбор ответов
+      el.reviewWrap.innerHTML = state.history.map(item => `
+        <div class="review-item ${item.isCorrect ? "ok" : "bad"}">
+          <div class="rev-head">
+            <span>#${item.num} • ${item.category} • ${item.type}</span>
+            <span style="color:${item.isCorrect ? "var(--green)" : "var(--red)"}">${item.isCorrect ? "ВЕРНО" : "ОШИБКА"}</span>
+          </div>
+          <div class="rev-q">${item.question}</div>
+          <div class="rev-ans"><span class="lbl">Твой ответ:</span> ${item.userAnswerText}</div>
+          ${item.isCorrect ? "" : `<div class="rev-ans"><span class="lbl">Правильный ответ:</span> <strong style="color:var(--green)">${item.correctAnswerText}</strong></div>`}
+          <div class="rev-exp">${item.explanation}</div>
+        </div>
+      `).join("");
+
+      showScreen("result");
+    }
+
+    // =========================================================================
+    // СОБЫТИЯ
+    // =========================================================================
+    el.startBtn.addEventListener("click", startQuiz);
+    el.restartBtn.addEventListener("click", startQuiz);
+    el.submitBtn.addEventListener("click", checkAnswer);
+    el.nextBtn.addEventListener("click", nextQuestion);
+    el.toggleReviewBtn.addEventListener("click", () => {
+      const isOpen = el.reviewWrap.classList.toggle("open");
+      el.toggleReviewBtn.textContent = isOpen ? "Скрыть разбор ответов" : "Показать разбор ответов";
+    });
+  </script>
+</body>
+</html>
